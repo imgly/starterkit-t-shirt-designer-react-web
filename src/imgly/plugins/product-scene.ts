@@ -105,8 +105,10 @@ function createPage(engine: CreativeEngine): number {
 
   // Transparent background
   const fill = engine.block.getFill(page);
-  engine.block.setFill(page, fill);
-  engine.block.setColor(fill, 'fill/color/value', { r: 0, g: 0, b: 0, a: 0 });
+  if (fill != null) {
+    engine.block.setFill(page, fill);
+    engine.block.setColor(fill, 'fill/color/value', { r: 0, g: 0, b: 0, a: 0 });
+  }
 
   // Black stroke
   engine.block.setStrokeColor(page, { r: 0, g: 0, b: 0, a: 1 });
@@ -168,7 +170,7 @@ function applyPageShape(
   }
 
   engine.block.setShape(page, newShape);
-  engine.block.destroy(oldShape);
+  if (oldShape != null) engine.block.destroy(oldShape);
 }
 
 function createBackdropBlock(
@@ -297,7 +299,8 @@ export function applyBackdropVariables(
     const images = applyVariables(area.mockup.images, variables);
     const block = engine.block.findByName(`Backdrop-${area.id}`)[0];
     if (block == null || !images.length) continue;
-    const fill = engine.block.getFill(block)!;
+    const fill = engine.block.getFill(block);
+    if (fill == null) continue;
     engine.block.setSourceSet(fill, 'fill/image/sourceSet', images);
   }
 }

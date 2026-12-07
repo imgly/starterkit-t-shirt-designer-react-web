@@ -5,9 +5,9 @@
  *
  * ## Panel IDs
  *
- * - `'//ly.img.panel/inspector'` - Right-side property inspector
- * - `'//ly.img.panel/assetLibrary'` - Left-side asset library
- * - `'//ly.img.panel/settings'` - Settings panel
+ * - `'ly.img.panel.inspector'` - Right-side property inspector
+ * - `'ly.img.panel.assetLibrary'` - Left-side asset library
+ * - `'ly.img.panel.settings'` - Settings panel
  *
  * ## Panel Positions
  *
@@ -37,10 +37,18 @@ export function setupPanels(cesdk: CreativeEditorSDK): void {
 
   // #region Panel Positions
   // Inspector panel on the right
-  cesdk.ui.setPanelPosition('//ly.img.panel/inspector', 'right');
+  cesdk.panels.configure('ly.img.panel.inspector', {
+    // A function picks the slot per layout; 'compact' is a phone-sized editor
+    slot: ({ layout }) =>
+      layout === 'compact' ? 'ly.img.panels.bottom' : 'ly.img.panels.end'
+  });
 
   // Asset library panel on the left
-  cesdk.ui.setPanelPosition('//ly.img.panel/assetLibrary', 'left');
+  cesdk.panels.configure('ly.img.panel.assetLibrary', {
+    // A function picks the slot per layout; 'compact' is a phone-sized editor
+    slot: ({ layout }) =>
+      layout === 'compact' ? 'ly.img.panels.bottom' : 'ly.img.panels.start'
+  });
   // #endregion
 
   // ============================================================================
@@ -50,7 +58,13 @@ export function setupPanels(cesdk: CreativeEditorSDK): void {
 
   // #region Panel Floating
   // Panels are docked by default (not floating)
-  cesdk.ui.setPanelFloating('//ly.img.panel/inspector', false);
-  cesdk.ui.setPanelFloating('//ly.img.panel/assetLibrary', false);
+  cesdk.panels.configure('ly.img.panel.inspector', { floating: false });
+  cesdk.panels.configure('ly.img.panel.assetLibrary', {
+    floating: false
+  });
+
+  // Pinned: editing panels open over the library and close when it is opened
+  // again; only closing the library itself closes it.
+  cesdk.panels.configure('ly.img.panel.assetLibrary', { pinned: true });
   // #endregion
 }
